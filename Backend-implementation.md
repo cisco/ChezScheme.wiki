@@ -60,3 +60,13 @@ By way of example, here is the `define-registers` from `arm32.ss` as of Chez Sch
     ; etc.
     ))
 ```
+
+The syntax of `define-registers` categorizes registers into three types: `reserved`, `allocable`, and `machine-dependent`.
+
+### `reserved`
+
+The registers listed in the `reserved` section represent addresses that must be in a fixed location at all times in the Chez Scheme runtime. That is, Chez Scheme must never allocate `reserved` registers as temporaries. The `reserved` list must always include `%tc` (the thread context) and `%sfp` (the stack frame pointer), but can include additional registers, as well. For instance, `arm32.ss` reserves `%ap` (the allocation pointer) and `%trap` (the trap pointer). 
+
+The data to which `%tc` and `%sfp` point is fundamental to many operations in the Chez Scheme runtime, plus they are necessary to maintain a coherent state (particularly in a threaded version of the runtime), which is why those two registers must have a fixed location. Any additional `reserved` registers should similarly be ubiquitously referenced or necessary to maintain state potentially across multiple threads.
+
+Defining `reserved` registers should be done with care. When there are fewer `allocable` registers, the register allocator has fewer opportunities to store a temporary in a register, and in turn, it may lead to less efficient programs.
