@@ -61,12 +61,35 @@ By way of example, here is the `define-registers` from `arm32.ss` as of Chez Sch
     ))
 ```
 
+### Register types
+
 The syntax of `define-registers` categorizes registers into three types: `reserved`, `allocable`, and `machine-dependent`.
 
-### `reserved`
+#### `reserved`
 
 The registers listed in the `reserved` section represent addresses that must be in a fixed location at all times in the Chez Scheme runtime. That is, Chez Scheme must never allocate `reserved` registers as temporaries. The `reserved` list must always include `%tc` (the thread context) and `%sfp` (the stack frame pointer), but can include additional registers, as well. For instance, `arm32.ss` reserves `%ap` (the allocation pointer) and `%trap` (the trap pointer). 
 
 The data to which `%tc` and `%sfp` point is fundamental to many operations in the Chez Scheme runtime, plus they are necessary to maintain a coherent state (particularly in a threaded version of the runtime), which is why those two registers must have a fixed location. Any additional `reserved` registers should similarly be ubiquitously referenced or necessary to maintain state potentially across multiple threads.
 
 Defining `reserved` registers should be done with care. When there are fewer `allocable` registers, the register allocator has fewer opportunities to store a temporary in a register, and in turn, it may lead to less efficient programs.
+
+
+#### `allocable`
+
+The registers defined in the `allocable` section (and only those registers) are used by the register allocator for finding homes for values used by instructions.
+
+#### `machine-dependent`
+
+The `machine-dependent` section of `define-registers` is used for any other registers available in the hardware to which the Chez Scheme runtime may refer, but are not `reserved` or `allocable`. This section generally includes the floating point registers, since Chez Scheme uses two floating point registers for floating point instructions, plus any floating point registers used by the foreign function interface.
+
+### Register definitions
+
+All three types of registers use the same syntax for defining a register. Consider the definition of one of the registers from above:
+
+> [     %r0  %Carg1 %Cretval  #f  0]
+
+The symbols `%r0`, `%Carg1`, and `%Cretval` are symbolic names used to refer to a register in instructions. Each definition must include one symbolic name, and any number of additional aliases is optional.
+
+The boolean in the second to last position of the definition declares whether the register is "callee-save"--`#t` means that the register is callee-saved, while `#f` means it is caller-saved. Note that the callee/caller-save declaration applies only to the C calling conventions for the foreign function interface, and has no bearing on the calling conventions used within the Chez Scheme runtime. In short, callee-save registers must be preserved at the start of a function call by the called function, i.e., callee, and will be guaranteed to have the same value when control returns to the calling function. Conversely, caller-save registers must be preserved by the calling function before executing a function call, since the value of those registers is not guaranteed. Whether a register is callee- or caller-save is typically specified by hardware designers in the programmer's manual for the processor.
+
+The integer in the last position of the register definition is called the "machine-dependent info." Whereas `define-instructions` and assembly use symbolic names to refer to registers, the assembler uses the machine-dependent info integer to specify the register operands for instructions.
