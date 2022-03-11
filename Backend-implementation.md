@@ -5,8 +5,8 @@ Chez Scheme backend files consist of three logical sections:
 2. Instruction definitions
 3. Assembler definitions
 
-## Section 1: Register Declarations
-The first section, register declarations, specifies what registers are available for a given architecture and how Chez Scheme can use them. It is also the shortest and easiest to implement of the three, since it consists solely of a call to the `define-registers` macro ([defined in `cpnanopass.ss`](https://github.com/cisco/ChezScheme/blob/d86235d3a731072713c5847650a9931a8b187c5a/s/cpnanopass.ss#L581-L595)).
+## Section 1: Register Definitions
+The first section, register definitions, specifies what registers are available for a given architecture and how Chez Scheme can use them. It is also the shortest and easiest to implement of the three, since it consists solely of a call to the `define-registers` macro ([defined in `cpnanopass.ss`](https://github.com/cisco/ChezScheme/blob/d86235d3a731072713c5847650a9931a8b187c5a/s/cpnanopass.ss#L581-L595)).
 
 By way of example, here is the `define-registers` from `arm32.ss` as of Chez Scheme v9.5.6:
 ```scheme
